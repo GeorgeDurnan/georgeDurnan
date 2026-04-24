@@ -7,17 +7,19 @@
     <title>Gazetteer</title>
     <link rel="stylesheet" href="./libs/dependencies/leaflet/leaflet.css" />
     <link rel="stylesheet" href="./libs/css/index.css">
+    <!-- Dependencies CSS-->
     <link rel="stylesheet" href="./libs/dependencies/leaflet-easybutton/src/easy-button.css">
     <link rel="stylesheet" href="./libs/dependencies/leaflet.markercluster/dist/MarkerCluster.css">
     <link rel="stylesheet" href="./libs/dependencies/leaflet.markercluster/dist/MarkerCluster.Default.css">
     <link rel="stylesheet" href="./libs/dependencies/bootstrap/css/bootstrap.css">
-
+    
 
 
 </head>
 
 <body>
     <!-- Buttons -->
+     <!--- Music - Last FM-->
     <div class="modal fade" data-bs-backdrop="false" id="musicModal" tabindex="-1" aria-labelledby="musicModalLabel"
         aria-hidden="false">
         <div class="modal-dialog modal-dialog-scrollable">
@@ -40,6 +42,7 @@
             </div>
         </div>
     </div>
+    <!--- Country information - Rest countries-->
     <div class="modal fade" data-bs-backdrop="false" id="infoModal" tabindex="-1" aria-labelledby="infoModalLabel"
         aria-hidden="false">
         <div class="modal-dialog modal-dialog-scrollable">
@@ -123,7 +126,7 @@
             </div>
         </div>
     </div>
-    <!-- Currency modal-->
+    <!-- Currency - OpenCurrencyExchange-->
     <div class="modal fade" data-bs-backdrop="false" id="currencyModal" tabindex="-1"
         aria-labelledby="currencyModalLabel" aria-hidden="false">
         <div class="modal-dialog modal-dialog-scrollable">
@@ -180,7 +183,7 @@
             </div>
         </div>
     </div>
-    <!-- Weather -->
+    <!-- Weather - OpenWeather -->
     <div class="modal fade" data-bs-backdrop="false" id="weatherModal" tabindex="-1" aria-labelledby="weatherModalLabel"
         aria-hidden="false">
         <div class="modal-dialog modal-dialog-scrollable">
@@ -237,7 +240,7 @@
             </div>
         </div>
     </div>
-    <!-- location -->
+    <!-- Location - OpenCage-->
     <div class="modal fade" data-bs-backdrop="false" id="locationModal" tabindex="-1"
         aria-labelledby="locationModalLabel" aria-hidden="false">
         <div class="modal-dialog modal-dialog-scrollable">
@@ -296,6 +299,7 @@
             </div>
         </div>
     </div>
+    <!--- Wikipedia - GeoNames-->
     <div class="modal fade" data-bs-backdrop="false" id="wikiModal" tabindex="-1" aria-labelledby="wikiModalLabel"
         aria-hidden="false">
         <div class="modal-dialog modal-dialog-scrollable">
@@ -318,7 +322,9 @@
             </div>
         </div>
     </div>
+    <!--- Flag - Rest Countries-->
     <div id="flag"></div>
+    <!-- Country Selector-->
     <form class="ms-auto align-items-end">
         <select name="countries" id="countries" class="form-select" aria-label="Choose country"></select>
     </form>
@@ -327,16 +333,20 @@
 
 
     <!---------- Scripts ------------>
+
     <!--- Data imports -->
     <script src="./libs/data/countryBorders.geo.js"></script>
     <script src="./libs/data/selectData.js"></script>
     <script src="./libs/data/convert.js"></script>
 
+    <!-- Dependencies imports-->
     <script src="./libs/dependencies/leaflet/leaflet.js"></script>
     <script src="libs/js/jquery.js"></script>
     <script src="./libs/dependencies/leaflet-easybutton/src/easy-button.js"></script>
     <script src="./libs/dependencies/bootstrap/js/bootstrap.bundle.js"></script>
     <script src="./libs/dependencies/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+
+    <!-- Script-->
     <script src="libs/js/script.js"></script>
 </body>
 
