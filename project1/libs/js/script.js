@@ -450,7 +450,7 @@ async function initaliseButtons() {
                 //It always returns wikipedia not about the so its limited to 5 if they can be found
                 for (let index = 0; index < data.length && count < 5; index++) {
                     if (data[index]["countryCode"] == flagCode) {
-                        $("#wiki-list").append($("<li>").html(`<a href="http://${data[index]["wikipediaUrl"]}">${data[index]["title"]}</a><h6 id="wiki-list-title">${data[index]["summary"]}</h6>`))
+                        $("#wiki-list").append($("<li>").html(`<a href="http://${data[index]["wikipediaUrl"]}" target="_blank">${data[index]["title"]}</a><h6 id="wiki-list-title">${data[index]["summary"]}</h6>`))
                         count++
                     }
 
