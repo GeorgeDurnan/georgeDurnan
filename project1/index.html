@@ -12,19 +12,19 @@
     <link rel="stylesheet" href="./libs/dependencies/leaflet.markercluster/dist/MarkerCluster.css">
     <link rel="stylesheet" href="./libs/dependencies/leaflet.markercluster/dist/MarkerCluster.Default.css">
     <link rel="stylesheet" href="./libs/dependencies/bootstrap/css/bootstrap.css">
-    
+
 
 
 </head>
 
 <body>
     <!-- Buttons -->
-     <!--- Music - Last FM-->
+    <!--- Music - Last FM-->
     <div class="modal fade" data-bs-backdrop="false" id="musicModal" tabindex="-1" aria-labelledby="musicModalLabel"
         aria-hidden="false">
         <div class="modal-dialog modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header bg-info bg-gradient text-white">
+                <div class="modal-header">
                     <h4 class="modal-title" id="musicModalLabel">
                         Last FM's Top ten in <span id="music-title"></span>
                     </h4>
@@ -32,7 +32,18 @@
                         aria-label="Close"></button>
                 </div>
                 <div class="modal-body short-modal">
-                    <ol id="music-list"></ol>
+                    <table id="music-list">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Song</th>
+                                <th>Artist</th>
+                            </tr>
+                        </thead>
+                        <tbody id="music-list-body">
+
+                        </tbody>
+                    </table>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-info btn-sm" data-bs-dismiss="modal">
@@ -195,37 +206,27 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
                         aria-label="Close"></button>
                 </div>
-                <div class="modal-body short-modal">
+                <div class="modal-body short-modal" id="weather-modal">
                     <p id="weather-message">No data found</p>
+                    <div id="weather-icon"></div>
                     <table id="weather-table">
+
                         <tr>
-                            <td>
-                                <h6>Weather</h6>
-                            </td>
                             <td>
                                 <h6 id="weather-name"></h6>
                             </td>
                         </tr>
                         <tr>
                             <td>
-                                <h6>Description</h6>
-                            </td>
-                            <td>
                                 <h6 id="weather-desc"></h6>
                             </td>
                         </tr>
                         <tr>
                             <td>
-                                <h6>Temperature</h6>
-                            </td>
-                            <td>
                                 <h6 id="weather-temp"></h6>
                             </td>
                         </tr>
                         <tr>
-                            <td>
-                                <h6>Wind speed</h6>
-                            </td>
                             <td>
                                 <h6 id="weather-speed"></h6>
                             </td>
@@ -312,7 +313,8 @@
                         aria-label="Close"></button>
                 </div>
                 <div class="modal-body short-modal">
-                    <ol id="wiki-list"></ol>
+                    <p id="wiki-message">No data found</p>
+                    <div id="wiki-list"></div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-info btn-sm" data-bs-dismiss="modal">
