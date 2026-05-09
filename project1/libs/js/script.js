@@ -327,6 +327,7 @@ function createBorder() {
 //-------
 const initialiseChoices = () => {
     const rows = []
+    let chosenIndex
     for (let i = 0; i < selectData.length; i++) {
         //Ensures the selected country in the form is the current country
         if (selectData[i].name === country) {
@@ -340,10 +341,9 @@ const initialiseChoices = () => {
             })
         )
     }
-    if (rows.length) {
-        $("#countries").append
-        document.getElementById("countries").selectedIndex = chosenIndex
-    }
+
+    $("#countries").append(rows)
+    document.getElementById("countries").selectedIndex = chosenIndex || 0
 
 }
 
