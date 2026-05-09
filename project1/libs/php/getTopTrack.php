@@ -9,7 +9,7 @@ $country = urlencode($_REQUEST['country']);
 
 $url = "http://ws.audioscrobbler.com/2.0/?method=geo.gettoptracks&country=$country&api_key=$fmApi&format=json";
 $ch = curl_init();
-curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 curl_setopt($ch, CURLOPT_URL, $url);
 

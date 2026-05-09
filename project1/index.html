@@ -11,42 +11,66 @@
     <link rel="stylesheet" href="./libs/dependencies/leaflet.markercluster/dist/MarkerCluster.Default.css">
     <link rel="stylesheet" href="./libs/dependencies/bootstrap/css/bootstrap.css">
     <link rel="stylesheet" href="./libs/dependencies/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="./libs/dependencies/Leaflet.ExtraMarkers/dist/css/leaflet.extra-markers.min.css">
+    <link rel="stylesheet" href="./libs/dependencies/fontawesome-free-7.2.0-web/css/all.min.css">
     <!-- Main stylyesheet -->
     <link rel="stylesheet" href="./libs/css/index.css">
-
 
 
 </head>
 
 <body>
+    <!--Preloader-->
+    <div id="preloader">
+        <div id="preload"
+            class="position-fixed top-0 start-0 vw-100 vh-100 bg-info d-flex justify-content-center align-items-center">
+            <div class="spinner-border text-primary" role="status" style="width: 4rem; height: 4rem;">
+                <span class="visually-hidden">Loading map data...</span>
+            </div>
+        </div>
+    </div>
+    <!-- Bootstrap Alerts-->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    </div>
     <!-- Buttons -->
     <!--- Music - Last FM-->
     <div class="modal" data-bs-backdrop="false" id="musicModal" tabindex="-1" aria-labelledby="musicModalLabel">
         <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
+            <div class="modal-content bg-transparent  border-0">
+                <div class="modal-header bg-info bg-opacity-75 text-white">
                     <h4 class="modal-title" id="musicModalLabel">
                         Last FM's Top ten in <span id="music-title"></span>
                     </h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                        aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body ">
-                    <p id="music-message">No data found</p>
-                    <table id="music-list">
-                        <thead>
-                            <tr>
-                                <th></th>
-                                <th>Song</th>
-                                <th>Artist</th>
-                            </tr>
-                        </thead>
-                        <tbody id="music-list-body">
 
-                        </tbody>
-                    </table>
+                <div class="modal-body bg-white bg-opacity-75">
+                    <div id="music-loading">
+                        <!--Sets it in the middle -->
+                        <div class="d-flex justify-content-center align-items-center p-5">
+                            <div class="spinner-border spinner-border-xl" role="status">
+                                <!--So screen readers know that its loading-->
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="music-inner">
+                        <p id="music-message">No data found</p>
+                        <table class="table table-striped" id="music-list">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>Song</th>
+                                    <th>Artist</th>
+                                </tr>
+                            </thead>
+                            <tbody id="music-list-body">
+
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-                <div class="modal-footer">
+                <div class="modal-footer bg-white bg-opacity-75">
                     <button type="button" class="btn btn-outline-info btn-sm" data-bs-dismiss="modal">
                         Close
                     </button>
@@ -57,78 +81,87 @@
     <!--- Country information - Rest countries-->
     <div class="modal" data-bs-backdrop="false" id="infoModal" tabindex="-1" aria-labelledby="infoModalLabel">
         <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
+            <div class="modal-content bg-transparent  border-0">
+                <div class="modal-header bg-info text-white bg-opacity-75">
                     <h4 class="modal-title" id="infoModalLabel">
                         Interesting information about <span id="info-title"></span>
                     </h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                        aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body ">
-                    <p id="info-message">No data found</p>
-                    <table id="info-table">
-                        <tr>
-                            <td>
-                                <h6>Capital</h6>
-                            </td>
-                            <td>
-                                <h6 id="info-capital"></h6>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <h6>Driving side</h6>
-                            </td>
-                            <td>
-                                <h6 id="info-drive"></h6>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <h6>Continent</h6>
-                            </td>
-                            <td>
-                                <h6 id="info-continent"></h6>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <h6>Population</h6>
-                            </td>
-                            <td>
-                                <h6 id="info-population"></h6>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <h6>Currency</h6>
-                            </td>
-                            <td>
-                                <h6 id="info-currency"></h6>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <h6>Currency Symbol</h6>
-                            </td>
-                            <td>
-                                <h6 id="info-symbol"></h6>
-                            </td>
-                        </tr>
-                        <tr id="info-list-row">
-                            <td id="info-list" colspan="2">
-                                <h6 id="info-list-title"></h6>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2">
-                                <ol id="info-list-body"></ol>
-                            </td>
-                        </tr>
-                    </table>
+                <div class="modal-body bg-white">
+                    <div id="info-loading">
+                        <!--Sets it in the middle -->
+                        <div class="d-flex justify-content-center align-items-center p-5">
+                            <div class="spinner-border spinner-border-xl" role="status">
+                                <!--So screen readers know that its loading-->
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="info-inner">
+                        <p id="info-message">No data found</p>
+                        <table class="table table-striped" id="info-table">
+                            <tr>
+                                <td>
+                                    <h6>Capital</h6>
+                                </td>
+                                <td>
+                                    <h6 id="info-capital"></h6>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <h6>Driving side</h6>
+                                </td>
+                                <td>
+                                    <h6 id="info-drive"></h6>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <h6>Continent</h6>
+                                </td>
+                                <td>
+                                    <h6 id="info-continent"></h6>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <h6>Population</h6>
+                                </td>
+                                <td>
+                                    <h6 id="info-population"></h6>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <h6>Currency</h6>
+                                </td>
+                                <td>
+                                    <h6 id="info-currency"></h6>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <h6>Currency Symbol</h6>
+                                </td>
+                                <td>
+                                    <h6 id="info-symbol"></h6>
+                                </td>
+                            </tr>
+                            <tr id="info-list-row">
+                                <td id="info-list">
+                                    <h6 id="info-list-title"></h6>
+                                </td>
+                                <td>
+                                    <ul class="list-group list-group-flush" id="info-list-body">
+                                        </ul>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
                 </div>
-                <div class="modal-footer">
+                <div class="modal-footer bg-white">
                     <button type="button" class="btn btn-outline-info btn-sm" data-bs-dismiss="modal">
                         Close
                     </button>
@@ -137,55 +170,64 @@
         </div>
     </div>
     <!-- Currency - OpenCurrencyExchange-->
-    <div class="modal" data-bs-backdrop="false" id="currencyModal" tabindex="-1"
-        aria-labelledby="currencyModalLabel">
+    <div class="modal" data-bs-backdrop="false" id="currencyModal" tabindex="-1" aria-labelledby="currencyModalLabel">
         <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
+            <div class="modal-content bg-transparent  border-0">
+                <div class="modal-header bg-info bg-opacity-75 text-white">
                     <h4 class="modal-title" id="currencyModalLabel">
                         Currency of <span id="currency-title"></span>
                     </h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                        aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body ">
-                    <p id="currency-message">No data found</p>
-                    <table id="currency-table">
-                        <tr>
-                            <td>
-                                <h6>Name</h6>
-                            </td>
-                            <td>
-                                <h6 id="currency-name"></h6>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <h6>Symbol</h6>
-                            </td>
-                            <td>
-                                <h6 id="currency-symbol"></h6>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <h6>Official Code</h6>
-                            </td>
-                            <td>
-                                <h6 id="currency-code"></h6>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <h6>Exchange Rate</h6>
-                            </td>
-                            <td>
-                                <h6 id="currency-rate"></h6>
-                            </td>
-                        </tr>
-                    </table>
+                <div class="modal-body bg-white bg-opacity-75">
+                    <div id="currency-loading">
+                        <!--Sets it in the middle -->
+                        <div class="d-flex justify-content-center align-items-center p-5">
+                            <div class="spinner-border spinner-border-xl" role="status">
+                                <!--So screen readers know that its loading-->
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="currency-inner">
+                        <p id="currency-message">No data found</p>
+                        <table class="table table-striped" id="currency-table">
+                            <tr>
+                                <td>
+                                    <h6>Name</h6>
+                                </td>
+                                <td>
+                                    <h6 id="currency-name"></h6>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <h6>Symbol</h6>
+                                </td>
+                                <td>
+                                    <h6 id="currency-symbol"></h6>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <h6>Official Code</h6>
+                                </td>
+                                <td>
+                                    <h6 id="currency-code"></h6>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <h6>Exchange Rate</h6>
+                                </td>
+                                <td>
+                                    <h6 id="currency-rate"></h6>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
                 </div>
-                <div class="modal-footer">
+                <div class="modal-footer bg-white bg-opacity-75">
                     <button type="button" class="btn btn-outline-info btn-sm" data-bs-dismiss="modal">
                         Close
                     </button>
@@ -194,127 +236,73 @@
         </div>
     </div>
     <!-- Weather - OpenWeather -->
-    <div class="modal" data-bs-backdrop="false" id="weatherModal" tabindex="-1"
-        aria-labelledby="weatherModalLabel">
+    <div class="modal" data-bs-backdrop="false" id="weatherModal" tabindex="-1" aria-labelledby="weatherModalLabel">
         <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title" id="weatherModalLabel">
-                        Weather in <span id="weather-title"></span>
-                    </h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                        aria-label="Close"></button>
+            <div class="modal-content bg-transparent  border-0">
+                <div class="modal-header bg-info bg-opacity-75 text-white">
+                    <h4 class="modal-title" id="weather-title"></h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body " id="weather-modal">
-                    <p id="weather-message">No data found</p>
-                    <div id="weather-icon"></div>
-                    <table id="weather-table">
-
-                        <tr>
-                            <td>
-                                <h6 id="weather-name"></h6>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <h6 id="weather-desc"></h6>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <h6 id="weather-temp"></h6>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <h6 id="weather-speed"></h6>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-info btn-sm" data-bs-dismiss="modal">
-                        Close
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Location - OpenCage-->
-    <div class="modal" data-bs-backdrop="false" id="locationModal" tabindex="-1"
-        aria-labelledby="locationModalLabel">
-        <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title" id="locationModalLabel">
-                        Pin location <span id="location-title"></span>
-                    </h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                        aria-label="Close"></button>
-                </div>
-                <div class="modal-body ">
-                    <p id="location-message">No data found</p>
-                    <table id="location-table">
-                        <tr>
-                            <td>
-                                <h6>Address</h6>
-                            </td>
-                            <td>
-                                <h6 id="location-address"></h6>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <h6 id="location-county-title"></h6>
-                            </td>
-                            <td>
-                                <h6 id="location-county"></h6>
-                            </td>
-                        </tr>
-
-
-                        <tr>
-                            <td>
-                                <h6>State</h6>
-                            </td>
-                            <td>
-                                <h6 id="location-state"></h6>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <h6>Location Type</h6>
-                            </td>
-                            <td>
-                                <h6 id="location-type"></h6>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-info btn-sm" data-bs-dismiss="modal">
-                        Close
-                    </button>
+                <div class="modal-body bg-white bg-opacity-75">
+                    <div id="weather-loading">
+                        <!--Sets it in the middle -->
+                        <div class="d-flex justify-content-center align-items-center p-5">
+                            <div class="spinner-border spinner-border-xl" role="status">
+                                <!--So screen readers know that its loading-->
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="weather-inner" class ="bg-secondary bg-opacity-75 rounded-2 m-2 p-3 shadow-sm border border-secondary border-opacity-50">
+                        <p id="weather-message">No data found</p>
+                        <div class="p-4 mx-0">
+                            <h2>Today</h2>
+                            <div id="weather-container"
+                                class="d-flex justify-content-center align-items-center font">
+                                <h5 id="weather-desc"></h5>
+                                <div id="weather-icon"></div>
+                                <div class="d-flex flex-column">
+                                    <h5 id="weather-temp"></h5>
+                                    <h5 id="weather-speed"></h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-white bg-opacity-75">
+                        <button type="button" class="btn btn-outline-info btn-sm" data-bs-dismiss="modal">
+                            Close
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
     <!--- Wikipedia - Media Wiki-->
     <div class="modal" data-bs-backdrop="false" id="wikiModal" tabindex="-1" aria-labelledby="wikiModalLabel">
-        <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+            <div class="modal-content bg-transparent  border-0">
+                <div class="modal-header bg-info text-white">
                     <h4 class="modal-title" id="wikiModalLabel">
                         Wikipedia entries for <span id="wiki-title"></span>
                     </h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                        aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body ">
-                    <p id="wiki-message">No data found</p>
-                    <div id="wiki-list"></div>
+                <div class="modal-body bg-white bg-opacity-75">
+                    <div id="wiki-loading">
+                        <!--Sets it in the middle -->
+                        <div class="d-flex justify-content-center align-items-center p-5">
+                            <div class="spinner-border spinner-border-xl" role="status">
+                                <!--So screen readers know that its loading-->
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="wiki-inner">
+                        <p id="wiki-message">No data found</p>
+                        <div id="wiki-list"></div>
+                    </div>
                 </div>
-                <div class="modal-footer">
+                <div class="modal-footer bg-white bg-opacity-75">
                     <button type="button" class="btn btn-outline-info btn-sm" data-bs-dismiss="modal">
                         Close
                     </button>
@@ -322,30 +310,31 @@
             </div>
         </div>
     </div>
-    <!--- Flag - Rest Countries-->
-    <div id="flag"></div>
-    <!-- Country Selector-->
-    <form class="">
-        <select name="countries" id="countries" class="form-select" aria-label="Choose country"></select>
-    </form>
+    <div id="header">
+        <!--- Flag - Rest Countries-->
+        <div id="flag" class="position-absolute w-auto h-auto"></div>
+        <!-- Country Selector-->
+        <form class="">
+            <select name="countries" id="countries" class="py-2 pe-3 ps-2 position-absolute w-auto translate-middle-x"
+                aria-label="Choose country"></select>
+        </form>
+    </div>
     <!--This is the div that the map is projected onto-->
-    <div id="map"></div>
+    <div class="w-100 h-100" id="map"></div>
 
 
     <!---------- Scripts ------------>
 
-    <!--- Data imports -->
-    <script src="./libs/data/countryBorders.geo.js"></script>
-    <script src="./libs/data/selectData.js"></script>
-    <script src="./libs/data/convert.js"></script>
-    <script src="./libs/data/countryCenter.js"></script>
-
     <!-- Dependencies imports-->
     <script src="./libs/dependencies/leaflet/leaflet.js"></script>
-    <script src="libs/js/jquery.js"></script>
+    <script src="./libs/js/jquery.js"></script>
     <script src="./libs/dependencies/leaflet-easybutton/src/easy-button.js"></script>
     <script src="./libs/dependencies/bootstrap/js/bootstrap.bundle.js"></script>
     <script src="./libs/dependencies/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+    <script src="./libs/dependencies/Leaflet.ExtraMarkers/dist/js/leaflet.extra-markers.min.js"></script>
+    <script src="./libs/dependencies/fontawesome-free-7.2.0-web/js/all.min.js"></script>
+    <script src="./libs/dependencies/numeral/numeral.min.js"></script>
+    <script src="./libs/dependencies/date/date.min.js"></script>
 
     <!-- Script-->
     <script src="libs/js/script.js"></script>

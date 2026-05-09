@@ -9,7 +9,7 @@ $executionStartTime = microtime(true);
 $url = "https://api.opencagedata.com/geocode/v1/json?q=$lat%2C+$long&key=$cageApi";
 
 $ch = curl_init();
-curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 curl_setopt($ch, CURLOPT_URL, $url);
 

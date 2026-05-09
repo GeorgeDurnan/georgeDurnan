@@ -6,7 +6,7 @@ $weatherApi = $configs["weatherApi"];
 $lat = urlencode($_REQUEST['lat']);
 $long = urlencode($_REQUEST['long']);
 
-$url = "https://api.openweathermap.org/data/2.5/weather?lat=$lat&lon=$long&appid=$weatherApi";
+$url = "https://api.openweathermap.org/data/2.5/weather?lat=$lat&lon=$long&appid=$weatherApi&units=metric";
 
 $ch = curl_init($url);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);

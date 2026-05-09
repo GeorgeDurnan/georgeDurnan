@@ -8,7 +8,7 @@ $executionStartTime = microtime(true);
 //Search wikipedia for articles with country name, full url, description (200 characters, beginning of article and no html tags) and image (max 500px) 
 $url = "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=$country&gsrlimit=5&prop=pageimages|extracts|info&inprop=url&pithumbsize=500&exchars=200&exintro=1&explaintext=1&format=json";
 $ch = curl_init();
-curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 //Requirement for Media wiki
 curl_setopt($ch, CURLOPT_USERAGENT, 'Gazetteer App/1.0 (gfjdurnan@gmail.com)');
