@@ -22,13 +22,6 @@ body {
   max-height: 15%;
 }
 
-/*Makes flag dissapear on mobile*/
-@media (max-width: 568px) {
-  #flag {
-    display: none;
-  }
-}
-
 /*Country selector*/
 
 #countries {
