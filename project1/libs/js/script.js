@@ -240,7 +240,8 @@ const normal = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: '&copy  <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 }).addTo(map)
-const satellite = L.tileLayer('https://api.maptiler.com/maps/hybrid/256/{z}/{x}/{y}.jpg?key=GZzWKnrhd8ITeDkyxYVf', {
+//This API key only works for georgedurnan.co.uk so it is ok to be exposed
+const satellite = L.tileLayer('https://api.maptiler.com/maps/hybrid/256/{z}/{x}/{y}.jpg?key=kMVnonfJnxiBZsNl4KEK', {
     maxZoom: 19,
     attribution: '&copy <a href="https://www.maptiler.com/copyright/">MapTiler</a> | &copy <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
 })
