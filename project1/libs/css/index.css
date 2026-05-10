@@ -22,11 +22,18 @@ body {
   max-height: 15%;
 }
 
+/*Makes flag dissapear on mobile*/
+@media (max-width: 568px) {
+  #flag {
+    display: none;
+  }
+}
+
 /*Country selector*/
 
 #countries {
   left: 50%;
-  font-size: 1.75vw !important;
+  font-size: clamp(1rem, 3vw, 1.5rem) !important;
 }
 
 /* Ensures drop down works  */
