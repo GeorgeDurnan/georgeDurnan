@@ -26,7 +26,8 @@ body {
 
 #countries {
   left: 50%;
-  font-size: clamp(1rem, 3vw, 1.5rem) !important;
+  /* Ensures it does not get too big in desktop but not too small in mobile*/
+  font-size: clamp(1rem, 3vw, 2rem) !important;
 }
 
 /* Ensures drop down works  */

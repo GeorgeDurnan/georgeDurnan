@@ -31,24 +31,7 @@ let neighbourData
 
 let borderData
 let selectData
-async function applyData() {
-    const results = await Promise.all([
-        getDataBlock("./libs/php/getBorderData.php", { border: true }),
-        getDataBlock("./libs/php/getBorderData.php", { border: false })]
-    )
-    borderData = results[0]
-    selectData = results[1]
-
-
-}
-//---------
-//Populated modals checkers
-//---------
-let isMusicPopulated = false
-let isInfoPopulated = false
-let isCurrencyPopulated = false
-let isWeatherPopulated = false
-let isWikiPopulated = false
+let currencyTypeData
 
 //----
 //Easy buttons 
@@ -105,6 +88,17 @@ function toastAlert(message) {
     $toast.on('hidden.bs.toast', function () {
         $(this).remove()
     })
+}
+
+async function applyData() {
+    const results = await Promise.all([
+        getDataBlock("./libs/php/getBorderData.php", { border: true }),
+        getDataBlock("./libs/php/getBorderData.php", { border: false })]
+    )
+    borderData = results[0]
+    selectData = results[1]
+
+
 }
 
 async function initialise() {
@@ -182,12 +176,6 @@ function clear() {
         capitalData = false
         museumData = false
 
-        //Populated modals checkers reset
-        isMusicPopulated = false
-        isInfoPopulated = false
-        isCurrencyPopulated = false
-        isWeatherPopulated = false
-        isWikiPopulated = false
         //If first load don't remove the things which don't exist yet
         if (!firstLoad) {
             $("#flag").empty()
@@ -326,7 +314,7 @@ function createBorder() {
 //----
 //Country select
 //-------
-const initialiseChoices = () => {
+function initialiseChoices() {
     const rows = []
     let chosenIndex
     for (let i = 0; i < selectData.length; i++) {
@@ -344,253 +332,262 @@ const initialiseChoices = () => {
     }
 
     $("#countries").append(rows)
-    document.getElementById("countries").selectedIndex = chosenIndex || 0
+    document.getElementById("countries").selectedIndex = chosenIndex ?? 0
 
+}
+function initialiseCurrency() {
+    //Get currency object (names for currencies)
+    const currencyFormatter = new Intl.DisplayNames(['en'], { type: 'currency' })
+    const currencyArray = []
+    //Converts data array to one with a name and the rate rather than the code
+    for (const [code, rate] of Object.entries(currencyData["data"])) {
+        try {
+            if (currencyFormatter.of(code)) {
+                const name = currencyFormatter.of(code)
+                currencyArray.push({
+                    name: name,
+                    rate: rate
+                })
+            }
+
+        } catch (error) {
+            toastAlert("Unknown Currency")
+        }
+    }
+    //Sorts currencies alphabetically
+    currencyArray.sort((a, b) => a.name.localeCompare(b.name))
+    const rows = []
+    for (const entry of currencyArray) {
+        rows.push(
+            $("<option>", {
+                value: entry["rate"],
+                text: entry["name"],
+            })
+        )
+    }
+    $("#currency-to").append(rows)
 }
 
 //-------
 //Easy buttons
+function createMapModalButton(icon, tooltip, name, fillData, title) {
+    let populated = null
+    const modal = new bootstrap.Modal(document.getElementById(`${name}Modal`))
+    return L.easyButton(icon, async function () {
+        //Checks if the current country has populated the modal
+        if (populated == flagCode) {
+            modal.show()
+            return
+        }
+        $(`#${name}-inner`).hide()
+        $(`#${name}-loading`).show()
+        if (!title) {
+            $(`#${name}-title`).text(country)
+        } else {
+            $(`#${name}-title`).text(title)
+
+        }
+
+        modal.show()
+        try {
+            await fillData()
+            populated = flagCode
+            $(`#${name}-inner`).show()
+        } catch (error) {
+            toastAlert(`Something went wrong loading ${name} data`)
+            $(`#${name}-inner`).hide()
+        }
+        $(`#${name}-loading`).hide()
+
+
+    },
+        tooltip
+    ).addTo(map)
+}
 //-------
 async function initialiseButtons() {
-    musicButton = L.easyButton(
-        //Button icon
-        musicIcon,
-        async function () {
-            if (isMusicPopulated == false) {
-                $("#music-inner").hide()
-                $("#music-loading").show()
-                $("#music-title").text(country)
-                new bootstrap.Modal(document.getElementById('musicModal')).show()
-                if (musicData == false) {
-                    musicData = await getDataBlock("libs/php/getTopTrack.php", { country: country }, "Last FM")
-                }
-                //If request timed out or if request failed
-                if (musicData == null || musicData["status"]["code"] !== "200" || musicData["tracks"]["track"].length == 0) {
-                    $("#music-list").hide()
-                    $("#music-message").show()
-                } else {
-                    $("#music-list").show()
-                    $("#music-message").hide()
-                    const data = musicData["tracks"]["track"]
-                    //If data is less than 10
-                    let newRows = []
-                    for (let index = 0; index < 10 && index < data.length; index++) {
-                        const song = data[index]
-                        const row = $("<tr>")
-                        const musicClass = "music-no p-1 d-flex align-items-center justify-content-center text-white bg-success rounded mx-auto fw-bold"
-                        const diamondNo = $(`<div class='${musicClass}'>`).html("<h6 class='m-0'>" + (index + 1) + "</h6>")
-                        row.append($("<td>").append(diamondNo))
-                        row.append($("<td>").text(song?.["name"] ?? "No title data"))
-                        row.append($("<td>").text(song?.["artist"]?.["name"] ?? "No artist data"))
-                        newRows.push(row)
-                    }
-                    //ensures new rows is no t emoety 
-                    if (newRows.length > 0) {
-                        $("#music-list-body").append(newRows);
-                    }
-                }
-                $("#music-inner").show()
-                $("#music-loading").hide()
-                isMusicPopulated = true
-            } else {
-                new bootstrap.Modal(document.getElementById('musicModal')).show()
+
+    musicButton = createMapModalButton(
+        musicIcon, "Music Country Information", "music", async function () {
+            if (infoData == false) {
+                infoData = await getDataBlock("libs/php/getCountryInfo.php", { country: iso2 }, infoString, true)
             }
-
-        },
-        //Tool tip
-        "Music Country Information"
-    ).addTo(map)
-    infoButton = L.easyButton(
-        //Icon of button
-        infoIcon,
-        async function () {
-            if (isInfoPopulated == false) {
-                $("#info-inner").hide()
-                $("#info-loading").show()
-                $("#info-title").text(country)
-                new bootstrap.Modal(document.getElementById('infoModal')).show()
-                if (infoData == false) {
-                    infoData = await getDataBlock("libs/php/getCountryInfo.php", { country: iso2 }, infoString, true)
+            if (musicData == false) {
+                //Sends proper name of country based on rest countries rather than the GeoJson name which has abbreviations
+                musicData = await getDataBlock("libs/php/getTopTrack.php", { country: infoData?.["data"]?.["name"]?.["common"] ?? country }, "Last FM")
+            }
+            //If request timed out or if request failed
+            if (musicData == null || musicData["status"]["code"] !== "200" || musicData["tracks"]["track"].length == 0) {
+                $("#music-list").hide()
+                $("#music-message").show()
+            } else {
+                $("#music-list").show()
+                $("#music-message").hide()
+                const data = musicData["tracks"]["track"]
+                //If data is less than 10
+                let newRows = []
+                for (let index = 0; index < 10 && index < data.length; index++) {
+                    const song = data[index]
+                    const row = $("<tr>")
+                    const musicClass = "music-no p-1 d-flex align-items-center justify-content-center text-white bg-success rounded mx-auto fw-bold"
+                    const diamondNo = $(`<div class='${musicClass}'>`).html("<h6 class='m-0'>" + (index + 1) + "</h6>")
+                    row.append($("<td>").append(diamondNo))
+                    row.append($("<td>").text(song?.["name"] ?? "No title data"))
+                    row.append($("<td>").text(song?.["artist"]?.["name"] ?? "No artist data"))
+                    newRows.push(row)
                 }
-                if (infoData == null || infoData["status"]["code"] !== "200") {
-                    $("#info-table").hide()
-                    $("#info-message").show()
-                } else {
-                    $("#info-table").show()
-                    $("#info-message").hide()
-                    const data = infoData?.["data"]
-                    const currencies = Object.values(data?.["currencies"] ?? {})
-                    const symbol = currencies[0]?.symbol ?? "No symbol data"
-                    const name = currencies[0]?.name ?? "No name data"
-                    $("#info-capital").text(data?.["capital"] ?? "No capital data")
-                    $("#info-drive").text(capitalizeFirstLetter(data?.["car"]?.["side"] ?? "No driving data"))
-                    $("#info-continent").text(data?.["continents"]?.[0] ?? "No continent data")
-                    $("#info-population").text(data?.["population"] ? numeral(data?.["population"]).format('0,0') : "No population data")
-                    $("#info-currency").text(capitalizeFirstLetter(name))
-                    $("#info-symbol").text(symbol)
-                    $("#info-list-title").text(`Neighbours`)
-                    if (data?.["borders"]) {
-                        let newRows = []
-                        for (let index = 0; index < data["borders"].length; index++) {
-                            try {
-                                let name = borderData[data["borders"][index]]?.properties?.name
-                                if (!name) {
-                                    const neighbour = await getDataBlock("libs/php/getCountryInfo.php", { country: data["borders"][index] }, infoString, true)
-                                    name = neighbour?.["data"]?.["name"]?.["common"] ?? "Unknown neighbour"
-                                }
-                                newRows.push($("<li>").text(name ?? "Unknown neighbour"))
-
-                            } catch (e) {
-                                toastAlert("Something went wrong while retrieving neighbours")
-                            }
-
-
+                //ensures new rows is no t emoety 
+                if (newRows.length > 0) {
+                    $("#music-list-body").append(newRows)
+                }
+            }
+        }
+    )
+    infoButton = createMapModalButton(infoIcon, "Country information", "info", async function () {
+        if (infoData == false) {
+            infoData = await getDataBlock("libs/php/getCountryInfo.php", { country: iso2 }, infoString, true)
+        }
+        if (infoData == null || infoData["status"]["code"] !== "200") {
+            $("#info-table").hide()
+            $("#info-message").show()
+        } else {
+            $("#info-table").show()
+            $("#info-message").hide()
+            const data = infoData?.["data"]
+            const currencies = Object.values(data?.["currencies"] ?? {})
+            const symbol = currencies[0]?.symbol ?? "No symbol data"
+            const name = currencies[0]?.name ?? "No name data"
+            $("#info-capital").text(data?.["capital"] ?? "No capital data")
+            $("#info-drive").text(capitalizeFirstLetter(data?.["car"]?.["side"] ?? "No driving data"))
+            $("#info-continent").text(data?.["continents"]?.[0] ?? "No continent data")
+            $("#info-population").text(data?.["population"] ? numeral(data?.["population"]).format('0,0') : "No population data")
+            $("#info-currency").text(capitalizeFirstLetter(name))
+            $("#info-symbol").text(symbol)
+            $("#info-list-title").text(`Neighbours`)
+            if (data?.["borders"]) {
+                let newRows = []
+                for (let index = 0; index < data["borders"].length; index++) {
+                    try {
+                        let name = borderData[data["borders"][index]]?.properties?.name
+                        if (!name) {
+                            const neighbour = await getDataBlock("libs/php/getCountryInfo.php", { country: data["borders"][index] }, infoString, true)
+                            name = neighbour?.["data"]?.["name"]?.["common"] ?? "Unknown neighbour"
                         }
-                        if (newRows.length > 0) {
-                            $("#info-list-body").append(newRows)
+                        newRows.push($("<li>").text(name ?? "Unknown neighbour"))
 
-                        }
-                    } else {
-                        $("#info-list-body").text("None")
+                    } catch (e) {
+                        toastAlert("Something went wrong while retrieving neighbours")
                     }
+
+
                 }
-                $("#info-inner").show()
-                $("#info-loading").hide()
-                isInfoPopulated = true
+                if (newRows.length > 0) {
+                    $("#info-list-body").append(newRows)
+
+                }
             } else {
-                new bootstrap.Modal(document.getElementById('infoModal')).show()
+                $("#info-list-body").text("None")
             }
-
-        },
-        //Tool tip
-        "Country information"
-    ).addTo(map)
-    currencyButton = L.easyButton(
-        //Icon of button
-        currencyIcon,
-        async function () {
-            if (isCurrencyPopulated == false) {
-                $("#currency-inner").hide()
-                $("#currency-loading").show()
-                $("#currency-title").text(country)
-                new bootstrap.Modal(document.getElementById('currencyModal')).show()
-                if (infoData == false) {
-                    infoData = await getDataBlock("libs/php/getCountryInfo.php", { country: iso2 }, infoString, true)
-                }
-                if (currencyData == false) {
-                    currencyData = await getDataBlock("libs/php/getCurrency.php", {}, "OpenCurrencyExchange")
-                    if (currencyData?.["backup"]) {
-                        toastAlert("Currency back up used openCurrencyExchange failed")
-                    }
-                }
-                if (infoData == null || currencyData == null || currencyData?.["status"]?.["code"] !== "200" || infoData?.["status"]?.["code"] !== "200") {
-                    $("#currency-table").hide()
-                    $("#currency-message").show()
-                } else {
-
-                    const data = currencyData?.["data"]
-                    const currency = Object.keys(infoData["data"]["currencies"])[0]
-                    const currencies = Object.values(infoData?.["data"]?.["currencies"])
-                    const symbol = currencies?.[0]?.symbol ?? "No symbol data"
-                    const name = currencies?.[0]?.name ?? "No name data"
-
-                    $("#currency-name").text(capitalizeFirstLetter(name))
-                    $("#currency-symbol").text(symbol)
-                    $("#currency-code").text(currency ?? "No currency code")
-                    $("#currency-rate").text(data?.[currency] != null ? numeral(data[currency]).format('0,0.00') : "No currency rate"
-                    )
-                    $("#currency-table").show()
-                    $("#currency-message").hide()
-                }
-                $("#currency-inner").show()
-                $("#currency-loading").hide()
-                isCurrencyPopulated = true
-            } else {
-                // Show the currency modal popup window
-                new bootstrap.Modal(document.getElementById('currencyModal')).show()
+        }
+    })
+    function calculateResult() {
+        $("#currency-result").val(numeral(Number($("#currency-from").val()) * $('#currency-to').val()).format("0.00"))
+    }
+    currencyButton = createMapModalButton(currencyIcon, "Currency Information", "currency", async function () {
+        if (infoData == false) {
+            infoData = await getDataBlock("libs/php/getCountryInfo.php", { country: iso2 }, infoString, true)
+        }
+        if (currencyData == false) {
+            currencyData = await getDataBlock("libs/php/getCurrency.php", {}, "OpenCurrencyExchange")
+            if (currencyData?.["backup"]) {
+                toastAlert("Currency back up used openCurrencyExchange failed")
             }
+            initialiseCurrency()
+        }
+        if (infoData == null || currencyData == null || currencyData?.["status"]?.["code"] !== "200" || infoData?.["status"]?.["code"] !== "200") {
+            $("#currency-main").hide()
+            $("#currency-message").show()
+        } else {
 
-        },
-        //Tool tip
-        "Currency Country Information"
-    ).addTo(map)
-    weatherButton = L.easyButton(
-        //Icon of button
-        weatherIcon,
-        async function () {
-            if (isWeatherPopulated == false) {
-                $("#weather-inner").hide()
-                $("#weather-loading").show()
-                $("#weather-title").html("Weather in ...")
-                new bootstrap.Modal(document.getElementById('weatherModal')).show()
-                if (weatherData == false) {
-                    weatherData = await getDataBlock("libs/php/getWeather.php", { lat: lat, long: long }, "OpenWeather")
-                }
-                if (infoData == false) {
-                    infoData = await getDataBlock("libs/php/getCountryInfo.php", { country: iso2 }, infoString, true)
+            const data = currencyData?.["data"]
+            const currency = Object.keys(infoData["data"]["currencies"])[0]
+            const currencies = Object.values(infoData?.["data"]?.["currencies"])
+            const name = currencies?.[0]?.name ?? "No name data"
 
-                }
-                if (weatherData == null || weatherData["status"]["code"] !== "200") {
-                    //Hides the table if request fails
-                    $("#weather-table").hide()
-                    $("#weather-message").show()
-                    $("#weather-title").html(`Weather in ${country}`)
+            //Sets result before open listener can be set
+            calculateResult()
 
-                } else {
-                    const data = weatherData["data"]
-                    //Deletes message and shows table if response succeeds
-                    //Defaults to sunny image
-                    $("#weather-icon").html(`<img src="https://openweathermap.org/img/wn/${data?.weather?.[0]?.icon ?? "01d"}@4x.png">`)
+            //When change happens off so it doenst cause a million events
+            $("#currency-from, #currency-to").off("change input").on("change input", function () {
+                calculateResult()
+            })
+            //Sets when opening 
+            $('#currencyModal').off('show.bs.modal').on('show.bs.modal', function () {
+                calculateResult()
+            })
+            //Handle closing so it resets
+            $('#currencyModal').off('hidden.bs.modal').on('hidden.bs.modal', function () {
+                $('#currency-from').val(1)
+                //Resets currency to to first index
+                $("#currency-to").prop("selectedIndex", 0)
+            })
 
-                    $("#weather-table").show()
-                    $("#weather-message").hide()
+            $("#currency-from-label").text(name)
+            $("#currency-main").show()
+            $("#currency-message").hide()
+        }
+    })
+    weatherButton = createMapModalButton(weatherIcon, "Weather Country Information", "weather", async function () {
+        if (weatherData == false) {
+            weatherData = await getDataBlock("libs/php/getWeather.php", { lat: lat, long: long }, "OpenWeather")
+        }
+        if (infoData == false) {
+            infoData = await getDataBlock("libs/php/getCountryInfo.php", { country: iso2 }, infoString, true)
+        }
+        if (weatherData == null || weatherData["status"]["code"] !== "200") {
+            //Hides if request fails
+            $("#weather-container").hide()
+            $("#weather-message").show()
+            $("#weather-title").text(`${country}`)
 
-                    $("#weather-name").text(data?.["weather"]?.[0]?.["main"] ?? "No weather data")
-                    $("#weather-desc").text(capitalizeFirstLetter(data?.["weather"]?.[0]?.["description"] ?? "No description data"))
-                    $("#weather-temp").text(((data?.["main"]?.["temp"] != null ? ((numeral(data["main"]["temp"]).format('0') + "°C")) : "No temperature data")))
-                    $("#weather-speed").text(data?.["wind"]?.["speed"] != null ? `${numeral(data["wind"]["speed"]).format('0.0')} mph wind` : "No wind speed data")
-                    $("#weather-title").html(infoData?.["data"]?.["capital"] ? 'Weather in ' + infoData["data"]["capital"] : country)
-                }
-                $("#weather-inner").show()
-                $("#weather-loading").hide()
-                isWeatherPopulated = true
-            } else {
-                new bootstrap.Modal(document.getElementById('weatherModal')).show()
+        } else {
+            const data = weatherData["data"]
+            //Deletes message and shows table if response succeeds
+            //Defaults to sunny image
+            $("#weather-icon").html(`<img src="https://openweathermap.org/img/wn/${data?.weather?.[0]?.icon ?? "01d"}@4x.png">`)
+            $("#weather-name").text(data?.["weather"]?.[0]?.["main"] ?? "No weather data")
+            $("#weather-desc").text(capitalizeFirstLetter(data?.["weather"]?.[0]?.["description"] ?? "No description data"))
+            $("#weather-temp").text(((data?.["main"]?.["temp"] != null ? ((numeral(data["main"]["temp"]).format('0') + "°C")) : "No temperature data")))
+            $("#weather-speed").text(data?.["wind"]?.["speed"] != null ? `${numeral(data["wind"]["speed"]).format('0.0')} mph wind` : "No wind speed data")
+            $("#weather-title").text(infoData?.["data"]?.["capital"] ?? country)
 
-            }
-        },
-        //Tool tip
-        "Weather Country Information"
-    ).addTo(map)
+            $("#weather-container").show()
+            $("#weather-message").hide()
+        }
+
+    },
+        "...")
     //Wiki button
-    wikiButton = L.easyButton(
-        //Icon of button
-        wikiIcon,
-        async function () {
-            if (isWikiPopulated == false) {
-                $("#wiki-inner").hide()
-                $("#wiki-loading").show()
-                $("#wiki-title").text(country)
-                new bootstrap.Modal(document.getElementById('wikiModal')).show()
-                if (wikiData == false) {
-                    wikiData = await getDataBlock("libs/php/getWikipedia.php", { country }, "Wikipedia", true)
-                }
-                if (wikiData == null || wikiData["status"]["code"] !== "200" || wikiData["data"].length == 0) {
-                    $("#wiki-list").hide()
-                    $("#wiki-message").show()
-                } else {
-                    $("#wiki-list").show()
-                    $("#wiki-message").hide()
-                    const data = wikiData["data"]
-                    let count = 0
-                    //Incase wikipedia has less results
-                    let newRows = []
-                    for (let index = 0; index < 5 && index < data.length; index++) {
-                        const image = data[index]?.["thumbnail"]?.["source"] ?? "./libs/images/wikipedia-logo.png"
-                        const imageDesc = data[index]?.["thumbnail"]?.["pageimage"] ?? "Wikipedia logo"
-                        const wikiClass = "card mb-4 mx-auto border-0 shadow-sm"
-                        const imgClass = "card-img-top object-fit-cover mx-auto d-block w-75 h-25"
-                        newRows.push(`
+    wikiButton = createMapModalButton(wikiIcon, "Wikipedia Entries", "wiki", async function () {
+        if (wikiData == false) {
+            wikiData = await getDataBlock("libs/php/getWikipedia.php", { country }, "Wikipedia", true)
+        }
+        if (wikiData == null || wikiData["status"]["code"] !== "200" || wikiData["data"].length == 0) {
+            $("#wiki-list").hide()
+            $("#wiki-message").show()
+        } else {
+            $("#wiki-list").show()
+            $("#wiki-message").hide()
+            const data = wikiData["data"]
+            let count = 0
+            //Incase wikipedia has less results
+            let newRows = []
+            for (let index = 0; index < 5 && index < data.length; index++) {
+                const image = data[index]?.["thumbnail"]?.["source"] ?? "./libs/images/wikipedia-logo.png"
+                const imageDesc = data[index]?.["thumbnail"]?.["pageimage"] ?? "Wikipedia logo"
+                const wikiClass = "card mb-4 mx-auto border-0 shadow-sm"
+                const imgClass = "card-img-top object-fit-cover mx-auto d-block w-75 h-25"
+                newRows.push(`
                             <div class="${wikiClass}"> 
                                     <img class="${imgClass}" src="${image}" alt="${imageDesc}"></img>
                                 <div class="card-body text-center">
@@ -600,25 +597,13 @@ async function initialiseButtons() {
                                     <h6 id="card-text">${data?.[index]?.["extract"] ?? "No description"}</h6>
                                 </div>
                             </div>`
-                        )
-
-                    }
-                    if (newRows.length > 0) {
-                        $("#wiki-list").append(newRows)
-                    }
-                }
-                $("#wiki-inner").show()
-                $("#wiki-loading").hide()
-                isWikiPopulated = true
-            } else {
-                new bootstrap.Modal(document.getElementById('wikiModal')).show()
-
+                )
             }
-        },
-        //Tool tip
-        "wiki Country Information"
-    ).addTo(map)
-
+            if (newRows.length > 0) {
+                $("#wiki-list").append(newRows)
+            }
+        }
+    })
 }
 //----------
 //Listeners
@@ -754,7 +739,7 @@ async function getDataBlock(url, data = {}, name, info = false, type = "GET") {
         errorOut(name, result)
         return result
     } catch (error) {
-        errorOut(name, error);
+        errorOut(name, error)
         return null
     }
 
@@ -767,7 +752,9 @@ async function getMarkerData() {
             getDataBlock("libs/php/getFeature.php", { code: iso2, feature: "airport", limit: 50 }, "GeoName - Airport", false, "POST"),
             getDataBlock("libs/php/getFeature.php", { code: iso2, feature: "museum", limit: 50 }, "GeoName - Museum", false, "POST"),
             getDataBlock("libs/php/getFeature.php", { code: iso2, feature: "PPLC", limit: 1 }, "GeoName - Capital", false, "POST")
+            //Semi colon neccesary so next line knows it a new line
         ]);
+
         //Gets data from results if they passed
         [hospitalData, airportData, museumData, capitalData] = results
     } catch (error) {
@@ -785,13 +772,8 @@ async function loadFlag() {
 
     }
     const flagClass = "img-fluid rounded shadow-sm w-100 d-block h-auto"
-    //Changes Iranian flag to non authoritarian flag
-    if (country && country == "Iran") {
-        $("#flag").html(`<img class="${flagClass}" src="https://cdn.britannica.com/77/282777-050-1C34DFF8/Historical-Flag-of-Iran-before-1979-Revolution.jpg" alt="Flag of Iran">`)
-    } else {
-        const unknown = "https://upload.wikimedia.org/wikipedia/commons/d/d1/Image_not_available.png"
-        $("#flag").html(`<img class="${flagClass}" src="${infoData?.["data"]?.["flags"]?.["png"] || unknown}" alt="Flag of ${country}">`)
-    }
+    const unknown = "https://upload.wikimedia.org/wikipedia/commons/d/d1/Image_not_available.png"
+    $("#flag").html(`<img class="${flagClass}" src="${infoData?.["data"]?.["flags"]?.["png"] || unknown}" alt="Flag of ${country}">`)
 
 }
 

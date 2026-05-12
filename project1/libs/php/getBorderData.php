@@ -10,29 +10,24 @@ if (file_exists($filePath)) {
 
     if ($border == "true") {
         $responseData = [];
-
-        if (isset($geoJson['features']) && is_array($geoJson['features'])) {
-            foreach ($geoJson['features'] as $feature) {
-                $isoCode = $feature['properties']['iso_a3'];
-                $responseData[$isoCode] = $feature;
-            }
+        //Sorts data by the isocode 3 so it is easily retrievable later and so it can convert between iso3 and iso2 also
+        foreach ($geoJson['features'] as $feature) {
+            $isoCode = $feature['properties']['iso_a3'];
+            $responseData[$isoCode] = $feature;
         }
         header('Content-Type: application/json');
         echo json_encode($responseData);
 
     } else {
+        //Gets data for the select 
         $simplifiedArray = [];
-
-        if (isset($geoJson['features']) && is_array($geoJson['features'])) {
-            foreach ($geoJson['features'] as $feature) {
-                if (isset($feature['properties'])) {
-                    $props = $feature['properties'];
-                    $simplifiedArray[] = [
-                        'name' => $props['name'],
-                        'value' => $props['iso_a3'],
-                        'iso_a3' => $props['iso_a2']
-                    ];
-                }
+        foreach ($geoJson['features'] as $feature) {
+            if (isset($feature['properties'])) {
+                $props = $feature['properties'];
+                $simplifiedArray[] = [
+                    'name' => $props['name'],
+                    'value' => $props['iso_a3']
+                ];
             }
         }
 

@@ -155,7 +155,7 @@
                                 </td>
                                 <td>
                                     <ul class="list-group list-group-flush" id="info-list-body">
-                                        </ul>
+                                    </ul>
                                 </td>
                             </tr>
                         </table>
@@ -191,40 +191,23 @@
                     </div>
                     <div id="currency-inner">
                         <p id="currency-message">No data found</p>
-                        <table class="table table-striped" id="currency-table">
-                            <tr>
-                                <td>
-                                    <h6>Name</h6>
-                                </td>
-                                <td>
-                                    <h6 id="currency-name"></h6>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <h6>Symbol</h6>
-                                </td>
-                                <td>
-                                    <h6 id="currency-symbol"></h6>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <h6>Official Code</h6>
-                                </td>
-                                <td>
-                                    <h6 id="currency-code"></h6>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <h6>Exchange Rate</h6>
-                                </td>
-                                <td>
-                                    <h6 id="currency-rate"></h6>
-                                </td>
-                            </tr>
-                        </table>
+                        <div id="currency-main">
+                            <div class="form-floating mb-3">
+                                <!--Autocomplete off means that it won't remember the previous value when it resets-->
+                                <input class="form-control" id="currency-from" type="number" value="1" min="1" step="1" autocomplete="off">
+                                <label for="currency-from">From <span id="currency-from-label"></span></label>
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                <select id="currency-to" class="form-select"></select>
+                                <label for="currency-to">Convert to</label>
+                            </div>
+
+                            <div class="form-floating">
+                                <input id="currency-result" type="text" class="form-control" disabled autocomplete="off">
+                                <label for="currency-result">Result</label>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer bg-white bg-opacity-75">
@@ -237,10 +220,12 @@
     </div>
     <!-- Weather - OpenWeather -->
     <div class="modal" data-bs-backdrop="false" id="weatherModal" tabindex="-1" aria-labelledby="weatherModalLabel">
-        <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
+        <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content bg-transparent  border-0">
                 <div class="modal-header bg-info bg-opacity-75 text-white">
-                    <h4 class="modal-title" id="weather-title"></h4>
+                    <h4 class="modal-title" id="weatherModalLabel">
+                        Weather in <span id="weather-title"></span>
+                    </h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body bg-white bg-opacity-75">
@@ -253,12 +238,12 @@
                             </div>
                         </div>
                     </div>
-                    <div id="weather-inner" class ="bg-secondary bg-opacity-75 rounded-2 m-2 p-3 shadow-sm border border-secondary border-opacity-50">
+                    <div id="weather-inner"
+                        class="bg-secondary bg-opacity-75 rounded-2 m-2 p-3 shadow-sm border border-secondary border-opacity-50">
                         <p id="weather-message">No data found</p>
                         <div class="p-4 mx-0">
                             <h2>Today</h2>
-                            <div id="weather-container"
-                                class="d-flex justify-content-center align-items-center font">
+                            <div id="weather-container" class="d-flex justify-content-center align-items-center font">
                                 <h5 id="weather-desc"></h5>
                                 <div id="weather-icon"></div>
                                 <div class="d-flex flex-column">
