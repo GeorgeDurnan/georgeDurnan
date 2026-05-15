@@ -250,9 +250,7 @@ const overlays = {
     Museums: museumCluster
 
 }
-L.control.layers(maps, overlays, {
-    position: 'topleft'
-}).addTo(map)
+
 //-----------------
 //Retreives the location
 //-----------------
@@ -546,22 +544,37 @@ async function initialiseButtons() {
         }
         if (weatherData == null || weatherData["status"]["code"] !== "200") {
             //Hides if request fails
-            $("#weather-container").hide()
+            $("#weather-main").hide()
             $("#weather-message").show()
             $("#weather-title").text(`${country}`)
 
         } else {
-            const data = weatherData["data"]
-            //Deletes message and shows table if response succeeds
-            //Defaults to sunny image
-            $("#weather-icon").html(`<img src="https://openweathermap.org/img/wn/${data?.weather?.[0]?.icon ?? "01d"}@4x.png">`)
-            $("#weather-name").text(data?.["weather"]?.[0]?.["main"] ?? "No weather data")
-            $("#weather-desc").text(capitalizeFirstLetter(data?.["weather"]?.[0]?.["description"] ?? "No description data"))
-            $("#weather-temp").text(((data?.["main"]?.["temp"] != null ? ((numeral(data["main"]["temp"]).format('0') + "°C")) : "No temperature data")))
-            $("#weather-speed").text(data?.["wind"]?.["speed"] != null ? `${numeral(data["wind"]["speed"]).format('0.0')} mph wind` : "No wind speed data")
+            function setDay(name, data, main = false) {
+                if (main) {
+                    $(`#weather-desc-${name}`).text(capitalizeFirstLetter(data?.["weather"]?.[0]?.["description"] ?? "No description data"))
+                } else {
+                    const date = new Date(data.dt * 1000).toLocaleString([], {
+                        weekday: 'long'
+                    })
+                    $(`#weather-time-${name}`).text(date)
+                }
+                //Icon defaults to sunny image
+                $(`#weather-icon-${name}`).html(`<img src="https://openweathermap.org/img/wn/${data?.weather?.[0]?.icon ?? "01d"}@2x.png">`)
+                $(`#weather-temp-${name}`).text(((data?.["main"]?.["temp"] != null ? ((numeral(data["main"]["temp"]).format('0') + "°C")) : "No temperature data")))
+                $(`#weather-speed-${name}`).text(data?.["wind"]?.["speed"] != null ? `${numeral(data["wind"]["speed"]).format('0.0')} mph` : "No wind speed data")
+
+            }
+            const data = weatherData["data"]["list"]
+            //Today
+            setDay("main", data[0], true)
+            //Tomorrow
+            setDay("one", data[7])
+            //Two days
+            setDay("two", data[15])
             $("#weather-title").text(infoData?.["data"]?.["capital"] ?? country)
 
-            $("#weather-container").show()
+            //Tomorrow
+            $("#weather-main").show()
             $("#weather-message").hide()
         }
 
@@ -583,13 +596,18 @@ async function initialiseButtons() {
             //Incase wikipedia has less results
             let newRows = []
             for (let index = 0; index < 5 && index < data.length; index++) {
-                const image = data[index]?.["thumbnail"]?.["source"] ?? "./libs/images/wikipedia-logo.png"
-                const imageDesc = data[index]?.["thumbnail"]?.["pageimage"] ?? "Wikipedia logo"
+                const image = data[index]?.["thumbnail"]?.["source"] ?? null
+                const imageDesc = data[index]?.["thumbnail"]?.["pageimage"] ?? null
+                const imgClass = "card-img-top object-fit-cover mx-auto d-block w-75 h-25 pt-4"
+                let imageHtml = ""
+                if (image) {
+                    imageHtml = `<img class="${imgClass}" src="${image}" alt="${imageDesc}"></img>`
+                }
                 const wikiClass = "card mb-4 mx-auto border-0 shadow-sm"
-                const imgClass = "card-img-top object-fit-cover mx-auto d-block w-75 h-25"
+
                 newRows.push(`
                             <div class="${wikiClass}"> 
-                                    <img class="${imgClass}" src="${image}" alt="${imageDesc}"></img>
+                                    ${imageHtml}
                                 <div class="card-body text-center">
                                     <a href="${data?.[index]?.["fullurl"] ?? "https://www.wikipedia.org/"}" target="_blank">
                                         <h5 class="card-title">${data?.[index]?.["title"] ?? "No title"}
@@ -604,6 +622,9 @@ async function initialiseButtons() {
             }
         }
     })
+    L.control.layers(maps, overlays, {
+        position: 'topright'
+    }).addTo(map)
 }
 //----------
 //Listeners
@@ -771,9 +792,11 @@ async function loadFlag() {
         infoData = await getDataBlock("libs/php/getCountryInfo.php", { country: iso2 }, infoString, true)
 
     }
-    const flagClass = "img-fluid rounded shadow-sm w-100 d-block h-auto"
+    const flagClass = "flag-img img-fluid w-100 h-100 d-block object-fit-contain"
     const unknown = "https://upload.wikimedia.org/wikipedia/commons/d/d1/Image_not_available.png"
-    $("#flag").html(`<img class="${flagClass}" src="${infoData?.["data"]?.["flags"]?.["png"] || unknown}" alt="Flag of ${country}">`)
+    if (infoData?.["data"]?.["flags"]?.["png"]) {
+        $("#flag").html(`<img class="${flagClass}" src="${infoData?.["data"]?.["flags"]?.["png"] || unknown}" alt="Flag of ${country}">`)
+    }
 
 }
 

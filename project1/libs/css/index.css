@@ -9,57 +9,24 @@ body {
 }
 
 /* Header*/
-#flag,
-#countries {
-  z-index: 999;
-  top: 2.5%;
-}
-
-/* Flag */
 #flag {
-  right: 2.5%;
-  max-width: 15%;
-  max-height: 15%;
+  z-index: 999;
+  width: 15vw;
+  height: 15vh;
 }
 
-/*Country selector*/
-
-#countries {
-  left: 50%;
-  /* Ensures it does not get too big in desktop but not too small in mobile*/
-  font-size: clamp(1rem, 3vw, 2rem) !important;
+#flag img {
+  object-position: left;
+  object-position: bottom;
 }
 
-/* Ensures drop down works  */
-.leaflet-control-layers {
-  width: auto !important;
-  height: auto !important;
+@media (max-height: 375px) {
+  #flag {
+    left: 7.5% !important;
+  }
 }
 
-.leaflet-control-layers-expanded {
-  padding: 1vh 1.5vh !important;
-  min-width: max-content !important;
-}
-
-/* Map/marker control size and centers image for laptop*/
-.leaflet-control-layers-toggle,
-.leaflet-bar .easy-button-button,
-.leaflet-control-zoom-in,
-.leaflet-control-zoom-out {
-  width: 4vh !important;
-  height: 4vh !important;
-  line-height: 4vh !important;
-  background-size: 60% !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
-}
-
-/* For mobile */
-.leaflet-touch .leaflet-bar .easy-button-button,
-.leaflet-touch .leaflet-control-zoom-in,
-.leaflet-touch .leaflet-control-zoom-out,
-.leaflet-touch .leaflet-control-layers-toggle {
-  width: 6vh !important;
-  height: 6vh !important;
-  line-height: 6vh !important;
+#countryContainer {
+  /* Pin it to the top center of the screen */
+  z-index: 1000;
 }

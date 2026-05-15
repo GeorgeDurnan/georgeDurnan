@@ -37,14 +37,14 @@
     <div class="modal" data-bs-backdrop="false" id="musicModal" tabindex="-1" aria-labelledby="musicModalLabel">
         <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
             <div class="modal-content bg-transparent  border-0">
-                <div class="modal-header bg-info bg-opacity-75 text-white">
+                <div class="modal-header bg-primary  text-white">
                     <h4 class="modal-title" id="musicModalLabel">
                         Last FM's Top ten in <span id="music-title"></span>
                     </h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
 
-                <div class="modal-body bg-white bg-opacity-75">
+                <div class="modal-body bg-white">
                     <div id="music-loading">
                         <!--Sets it in the middle -->
                         <div class="d-flex justify-content-center align-items-center p-5">
@@ -70,7 +70,7 @@
                         </table>
                     </div>
                 </div>
-                <div class="modal-footer bg-white bg-opacity-75">
+                <div class="modal-footer bg-white">
                     <button type="button" class="btn btn-outline-info btn-sm" data-bs-dismiss="modal">
                         Close
                     </button>
@@ -82,7 +82,7 @@
     <div class="modal" data-bs-backdrop="false" id="infoModal" tabindex="-1" aria-labelledby="infoModalLabel">
         <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
             <div class="modal-content bg-transparent  border-0">
-                <div class="modal-header bg-info text-white bg-opacity-75">
+                <div class="modal-header bg-primary text-white">
                     <h4 class="modal-title" id="infoModalLabel">
                         Interesting information about <span id="info-title"></span>
                     </h4>
@@ -173,13 +173,13 @@
     <div class="modal" data-bs-backdrop="false" id="currencyModal" tabindex="-1" aria-labelledby="currencyModalLabel">
         <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
             <div class="modal-content bg-transparent  border-0">
-                <div class="modal-header bg-info bg-opacity-75 text-white">
+                <div class="modal-header bg-primary  text-white">
                     <h4 class="modal-title" id="currencyModalLabel">
                         Currency of <span id="currency-title"></span>
                     </h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body bg-white bg-opacity-75">
+                <div class="modal-body bg-white">
                     <div id="currency-loading">
                         <!--Sets it in the middle -->
                         <div class="d-flex justify-content-center align-items-center p-5">
@@ -194,7 +194,8 @@
                         <div id="currency-main">
                             <div class="form-floating mb-3">
                                 <!--Autocomplete off means that it won't remember the previous value when it resets-->
-                                <input class="form-control" id="currency-from" type="number" value="1" min="1" step="1" autocomplete="off">
+                                <input class="form-control" id="currency-from" type="number" value="1" min="1" step="1"
+                                    autocomplete="off">
                                 <label for="currency-from">From <span id="currency-from-label"></span></label>
                             </div>
 
@@ -204,13 +205,14 @@
                             </div>
 
                             <div class="form-floating">
-                                <input id="currency-result" type="text" class="form-control" disabled autocomplete="off">
+                                <input id="currency-result" type="text" class="form-control" disabled
+                                    autocomplete="off">
                                 <label for="currency-result">Result</label>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer bg-white bg-opacity-75">
+                <div class="modal-footer bg-white">
                     <button type="button" class="btn btn-outline-info btn-sm" data-bs-dismiss="modal">
                         Close
                     </button>
@@ -222,13 +224,13 @@
     <div class="modal" data-bs-backdrop="false" id="weatherModal" tabindex="-1" aria-labelledby="weatherModalLabel">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content bg-transparent  border-0">
-                <div class="modal-header bg-info bg-opacity-75 text-white">
+                <div class="modal-header bg-primary  text-white">
                     <h4 class="modal-title" id="weatherModalLabel">
                         Weather in <span id="weather-title"></span>
                     </h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body bg-white bg-opacity-75">
+                <div class="modal-body bg-white">
                     <div id="weather-loading">
                         <!--Sets it in the middle -->
                         <div class="d-flex justify-content-center align-items-center p-5">
@@ -238,41 +240,79 @@
                             </div>
                         </div>
                     </div>
-                    <div id="weather-inner"
-                        class="bg-secondary bg-opacity-75 rounded-2 m-2 p-3 shadow-sm border border-secondary border-opacity-50">
+                    <div id="weather-inner">
                         <p id="weather-message">No data found</p>
-                        <div class="p-4 mx-0">
-                            <h2>Today</h2>
-                            <div id="weather-container" class="d-flex justify-content-center align-items-center font">
-                                <h5 id="weather-desc"></h5>
-                                <div id="weather-icon"></div>
-                                <div class="d-flex flex-column">
-                                    <h5 id="weather-temp"></h5>
-                                    <h5 id="weather-speed"></h5>
+                        <div id="weather-main" class="container">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h4>Today<span id="weather-time-main"></span></h4>
+                                            <div class="d-flex justify-content-center align-items-center font">
+                                                <h6 id="weather-desc-main"></h6>
+                                                <div id="weather-icon-main"></div>
+                                                <div class="d-flex flex-column">
+                                                    <h6 id="weather-temp-main"></h6>
+                                                    <h6 id="weather-speed-main"></h6>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-6">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h4 id="weather-time-one"></h4>
+                                            <div class="d-flex justify-content-center align-items-center font">
+                                                <div id="weather-icon-one"></div>
+                                                <div class="d-flex flex-column">
+                                                    <h6 id="weather-temp-one"></h6>
+                                                    <h6 id="weather-speed-one"></h6>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <div class="col">
+                                                <h4 id="weather-time-two"></h4>
+                                                <div class="d-flex justify-content-center align-items-center font">
+                                                    <div id="weather-icon-two"></div>
+                                                    <div class="d-flex flex-column">
+                                                        <h6 id="weather-temp-two"></h6>
+                                                        <h6 id="weather-speed-two"></h6>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer bg-white bg-opacity-75">
-                        <button type="button" class="btn btn-outline-info btn-sm" data-bs-dismiss="modal">
-                            Close
-                        </button>
-                    </div>
+                </div>
+                <div class="modal-footer bg-white">
+                    <button type="button" class="btn btn-outline-info btn-sm" data-bs-dismiss="modal">
+                        Close
+                    </button>
                 </div>
             </div>
         </div>
     </div>
     <!--- Wikipedia - Media Wiki-->
     <div class="modal" data-bs-backdrop="false" id="wikiModal" tabindex="-1" aria-labelledby="wikiModalLabel">
-        <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+        <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
             <div class="modal-content bg-transparent  border-0">
-                <div class="modal-header bg-info text-white">
+                <div class="modal-header bg-primary text-white">
                     <h4 class="modal-title" id="wikiModalLabel">
                         Wikipedia entries for <span id="wiki-title"></span>
                     </h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body bg-white bg-opacity-75">
+                <div class="modal-body bg-white">
                     <div id="wiki-loading">
                         <!--Sets it in the middle -->
                         <div class="d-flex justify-content-center align-items-center p-5">
@@ -287,7 +327,7 @@
                         <div id="wiki-list"></div>
                     </div>
                 </div>
-                <div class="modal-footer bg-white bg-opacity-75">
+                <div class="modal-footer bg-white">
                     <button type="button" class="btn btn-outline-info btn-sm" data-bs-dismiss="modal">
                         Close
                     </button>
@@ -295,14 +335,11 @@
             </div>
         </div>
     </div>
-    <div id="header">
-        <!--- Flag - Rest Countries-->
-        <div id="flag" class="position-absolute w-auto h-auto"></div>
-        <!-- Country Selector-->
-        <form class="">
-            <select name="countries" id="countries" class="py-2 pe-4 ps-3 position-absolute w-auto translate-middle-x"
-                aria-label="Choose country"></select>
-        </form>
+    <!--- Flag - Rest Countries-->
+    <div id="flag" class="align-items-end position-absolute start-0 bottom-0 m-3 d-flex"></div>
+    <!-- Country Selector-->
+    <div id="countryContainer" class="form position-absolute translate-middle-x start-50 top-0 m-3">
+        <select name="countries" id="countries" class="py-2 pe-4 ps-3" aria-label="Choose country"></select>
     </div>
     <!--This is the div that the map is projected onto-->
     <div class="w-100 h-100" id="map"></div>
