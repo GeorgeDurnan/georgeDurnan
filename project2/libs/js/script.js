@@ -658,22 +658,24 @@ function editSubmit({ form, id, url, modal, data }) {
     //Edit person
 
     //Gets ID from hideen input
-    id = $(id).val()
+    const currentId = $(id).val()
 
     //Gets all data from their values and puts its in data for the AJAX call
-    data = Object.fromEntries(
+    const formData = Object.fromEntries(
       Object.entries(data).map(([key, value]) => [
         key,
         $(value).val()
       ])
     )
     //For and edit call
-    if (id) {
-      data["id"] = id
-      const result = await getDataBlock(`./libs/php/edit${url}.php`, data, "POST")
+    if (currentId) {
+      formData["id"] = currentId
+      const result = await getDataBlock(`./libs/php/edit${url}.php`, formData, "POST")
+      console.log(formData)
+      console.log(result)
       //For an insert call
     } else {
-      const result = await getDataBlock(`./libs/php/insert${url}.php`, data, "POST")
+      const result = await getDataBlock(`./libs/php/insert${url}.php`, formData , "POST")
     }
     //Hides the passed modal
     modal.hide()
